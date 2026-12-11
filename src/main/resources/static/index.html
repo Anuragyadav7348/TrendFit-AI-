@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendFit AI | Smart Fashion</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+        body{background:#f5f5f5;color:#222}
+        header{background:#111;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center}
+        header h1{font-size:27px} header h1 span{color:#ff6b35}
+        nav a{color:white;text-decoration:none;margin-left:25px}
+        .hero{min-height:350px;padding:75px 7%;background:linear-gradient(120deg,#171717,#454545);color:white}
+        .hero h2{font-size:43px;max-width:600px;margin-bottom:18px}
+        .hero p{font-size:17px;line-height:1.7;color:#ddd;max-width:550px}
+        .hero button{margin-top:25px;padding:14px 25px;background:#ff6b35;color:white;border:0;border-radius:6px;cursor:pointer;font-size:16px}
+        #add-product{padding:35px 7%;background:white;color:#222}
+        #add-product h2{margin-bottom:20px}
+        #add-product form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+        #add-product input,#add-product textarea{display:block;width:100%;min-width:0;min-height:50px;padding:14px;border:1px solid #ddd;border-radius:8px;background:white;font-size:16px}
+        #add-product textarea{resize:vertical;grid-column:span 2}
+        #recommendation{padding:35px 7%;background:#fff7f2}
+        #recommendation form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+        #recommendation input,#recommendation select{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;background:white;font-size:15px}
+        #recommendation button{padding:13px 18px;border:0;border-radius:8px;background:#ff6b35;color:white;font-size:15px;cursor:pointer}
+        #recommendation .secondary{background:#333}
+        .product-photo{width:100%;height:100%;object-fit:cover;border-radius:8px}
+        #add-product form button{justify-self:start;padding:14px 28px;border:0;border-radius:8px;background:#ff6b35;color:white;font-size:16px;cursor:pointer}
+        .container{padding:45px 7%}.container h2{margin-bottom:10px}
+        .subtitle{color:#666;margin-bottom:25px}
+        .filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:25px}
+        .filters input{flex:1;min-width:180px;padding:12px;border:1px solid #ddd;border-radius:6px;background:white}
+        .filters select{min-width:140px;padding:12px;border:1px solid #ddd;border-radius:6px;background:white}
+        .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+        .card{background:white;padding:20px;border-radius:12px;box-shadow:0 4px 15px #0000000d}
+        .product-image{height:150px;background:#eee;border-radius:8px;display:flex;justify-content:center;align-items:center;font-size:60px;margin-bottom:18px}
+        .card h3{margin-bottom:8px}.card p{color:#666;margin:7px 0}
+        .price{font-size:21px;font-weight:bold;color:#ff6b35;margin-top:12px}
+        .card button{margin-top:15px;padding:10px 15px;color:white;border:0;border-radius:6px;cursor:pointer;width:100%}
+        .delete-button{background:#dc3545}.edit-button{background:#198754}
+        .message{margin:15px 0;color:#555}
+        footer{background:#111;color:#ccc;text-align:center;padding:25px;margin-top:35px}
+        @media(max-width:700px){header{flex-direction:column;gap:15px}nav a{margin:0 8px}.hero h2{font-size:32px}#add-product form{grid-template-columns:1fr}#add-product textarea{grid-column:auto}}
+    </style>
+</head>
+<body>
+<header>
+    <h1>TrendFit <span>AI</span></h1>
+    <nav><a href="#">Home</a><a href="#recommendation">Recommendations</a><a href="#products">Products</a><a href="#add-product">Add Product</a></nav>
+</header>
+<section class="hero">
+    <h2>Discover Your Style with TrendFit AI</h2>
+    <p>Explore fashion that matches your personality. Find clothing by category, brand, color and budget. Your smarter fashion journey starts here.</p>
+    <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+</section>
+<section id="recommendation">
+    <h2>Find Your Perfect Outfit ✨</h2>
+    <p class="subtitle">Choose your preferences and TrendFit will find matching products from your collection.</p>
+    <form id="recommendForm">
+        <label>Category<select id="recCategory"><option value="">Any category</option><option value="Shirt">Shirt</option><option value="T-Shirt">T-Shirt</option><option value="Jeans">Jeans</option><option value="Shoes">Shoes</option><option value="Jacket">Jacket</option></select></label>
+        <label>Color<select id="recColor"><option value="">Any color</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Grey</option><option>Brown</option></select></label>
+        <label>Size<select id="recSize"><option value="">Any size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></label>
+        <label>Maximum budget (₹)<input type="number" id="recBudget" min="1" step="1" placeholder="e.g. 2000" value="5000" required></label>
+        <button type="submit">Recommend My Outfit</button>
+        <button type="button" class="secondary" id="showAllProducts">Show All Products</button>
+    </form>
+    <p class="message" id="recommendMessage" aria-live="polite"></p>
+</section>
+<section id="add-product">
+    <h2>Add New Product</h2>
+    <form id="productForm">
+        <input type="text" id="name" placeholder="Product Name" required>
+        <input type="text" id="brand" placeholder="Brand" required>
+        <input type="text" id="categoryInput" placeholder="Category (e.g. T-Shirt)" required>
+        <input type="text" id="color" placeholder="Color" required>
+        <input type="text" id="size" placeholder="Size" required>
+        <input type="number" id="price" placeholder="Price" min="1" step="0.01" required>
+        <input type="url" id="imageUrl" placeholder="Product Image URL (optional)">
+        <textarea id="description" placeholder="Product Description" required></textarea>
+        <button type="submit">Add Product</button>
+    </form>
+</section>
+<section class="container" id="products">
+    <h2>Explore Our Collection</h2>
+    <p class="subtitle">Products loaded directly from your Spring Boot backend.</p>
+    <div class="filters">
+        <input type="text" id="search" placeholder="Search clothing or brand..." oninput="displayProducts()">
+        <select id="category" onchange="displayProducts()">
+            <option value="">All Categories</option><option value="Shirt">Shirt</option><option value="T-Shirt">T-Shirt</option><option value="Jeans">Jeans</option><option value="Shoes">Shoes</option><option value="Jacket">Jacket</option>
+        </select>
+    </div>
+    <p class="message" id="message">Loading products...</p>
+    <div class="products" id="productList"></div>
+</section>
+<footer><p>© 2026 TrendFit AI | Smart Fashion Recommendation Platform</p></footer>
+<script>
+    let products = [];
+    let recommendationMode = false;
+
+    async function loadProducts() {
+        const message = document.getElementById("message");
+        try {
+            const response = await fetch("/api/products");
+            if (!response.ok) throw new Error("Unable to load products");
+            products = await response.json();
+            displayProducts();
+        } catch (error) {
+            message.textContent = "Products load nahi hue. Check karo Spring Boot application running hai ya nahi.";
+            console.error(error);
+        }
+    }
+
+    function displayProducts() {
+        const productList = document.getElementById("productList");
+        const message = document.getElementById("message");
+        const searchText = document.getElementById("search").value.toLowerCase();
+        const category = document.getElementById("category").value.toLowerCase();
+        const filteredProducts = products.filter(product => {
+            const name = (product.name || "").toLowerCase();
+            const brand = (product.brand || "").toLowerCase();
+            const productCategory = (product.category || "").toLowerCase();
+            return (name.includes(searchText) || brand.includes(searchText)) &&
+                   (!category || productCategory === category) &&
+                   (!recommendationMode || matchesRecommendation(product));
+        });
+        productList.innerHTML = "";
+        if (filteredProducts.length === 0) {
+            message.textContent = "No products found.";
+            return;
+        }
+        message.textContent = filteredProducts.length + " product(s) found.";
+
+        filteredProducts.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "card";
+            const image = document.createElement("div");
+            image.className = "product-image";
+            if (product.imageUrl) {
+                const photo = document.createElement("img");
+                photo.className = "product-photo";
+                photo.src = product.imageUrl;
+                photo.alt = product.name || "Clothing product";
+                photo.loading = "lazy";
+                photo.onerror = () => { photo.remove(); image.textContent = "👕"; };
+                image.appendChild(photo);
+            } else {
+                image.textContent = "👕";
+            }
+            const name = document.createElement("h3");
+            name.textContent = product.name || "Unnamed Product";
+            const brand = document.createElement("p");
+            brand.textContent = "Brand: " + (product.brand || "N/A");
+            const color = document.createElement("p");
+            color.textContent = "Color: " + (product.color || "N/A");
+            const size = document.createElement("p");
+            size.textContent = "Size: " + (product.size || "N/A");
+            const description = document.createElement("p");
+            description.textContent = "Description: " + (product.description || "N/A");
+            const price = document.createElement("div");
+            price.className = "price";
+            price.textContent = "₹" + product.price;
+            const categoryText = document.createElement("p");
+            categoryText.textContent = "Category: " + (product.category || "N/A");
+            card.append(image, name, brand, categoryText, color, size, description, price);
+
+            const editButton = document.createElement("button");
+            editButton.className = "edit-button";
+            editButton.textContent = "Edit Product";
+            editButton.onclick = async function () {
+                const updatedName = prompt("Product Name:", product.name || "");
+                if (updatedName === null) return;
+                const updatedBrand = prompt("Brand:", product.brand || "");
+                if (updatedBrand === null) return;
+                const updatedCategory = prompt("Category:", product.category || "");
+                if (updatedCategory === null) return;
+                const updatedColor = prompt("Color:", product.color || "");
+                if (updatedColor === null) return;
+                const updatedSize = prompt("Size:", product.size || "");
+                if (updatedSize === null) return;
+                const updatedPrice = prompt("Price:", product.price ?? "");
+                if (updatedPrice === null) return;
+                const updatedDescription = prompt("Description:", product.description || "");
+                if (updatedDescription === null) return;
+                const updatedImageUrl = prompt("Image URL (leave blank for no image):", product.imageUrl || "");
+                if (updatedImageUrl === null) return;
+                const priceNumber = Number(updatedPrice);
+                if (!updatedName.trim() || !updatedBrand.trim() || !updatedColor.trim() ||
+                    !updatedSize.trim() || !Number.isFinite(priceNumber) || priceNumber <= 0 ||
+                    !updatedDescription.trim()) {
+                    alert("Please enter valid values in all fields.");
+                    return;
+                }
+                const updatedProduct = {
+                    name: updatedName.trim(), category: updatedCategory.trim(), brand: updatedBrand.trim(),
+                    color: updatedColor.trim(), size: updatedSize.trim(),
+                    price: priceNumber, description: updatedDescription.trim(), imageUrl: updatedImageUrl.trim()
+                };
+                try {
+                    const response = await fetch(`/api/products/${product.id}`, {
+                        method: "PUT",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify(updatedProduct)
+                    });
+                    if (!response.ok) throw new Error("Update failed: " + response.status);
+                    alert("Product updated successfully!");
+                    await loadProducts();
+                } catch (error) {
+                    alert("Product update nahi hua. Please try again.");
+                    console.error(error);
+                }
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "Delete Product";
+            deleteButton.onclick = async function () {
+                if (!confirm("Are you sure you want to delete this product?")) return;
+                try {
+                    const response = await fetch(`/api/products/${product.id}`, {method: "DELETE"});
+                    if (!response.ok) throw new Error("Delete failed");
+                    alert("Product deleted successfully!");
+                    await loadProducts();
+                } catch (error) {
+                    alert("Product delete nahi hua. Please try again.");
+                    console.error(error);
+                }
+            };
+            card.append(editButton, deleteButton);
+            productList.appendChild(card);
+        });
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+        const product = {
+            name: document.getElementById("name").value.trim(),
+            category: document.getElementById("categoryInput").value.trim(),
+            brand: document.getElementById("brand").value.trim(),
+            color: document.getElementById("color").value.trim(),
+            size: document.getElementById("size").value.trim(),
+            price: Number(document.getElementById("price").value),
+            description: document.getElementById("description").value.trim(),
+            imageUrl: document.getElementById("imageUrl").value.trim()
+        };
+        try {
+            const response = await fetch("/api/products", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(product)
+            });
+            if (!response.ok) throw new Error("Product add failed: " + response.status);
+            alert("Product added successfully!");
+            document.getElementById("productForm").reset();
+            await loadProducts();
+        } catch (error) {
+            alert("Product add nahi hua. Please try again.");
+            console.error(error);
+        }
+    });
+
+
+    function matchesRecommendation(product) {
+        const category = document.getElementById("recCategory").value.trim().toLowerCase();
+        const color = document.getElementById("recColor").value.trim().toLowerCase();
+        const size = document.getElementById("recSize").value.trim().toLowerCase();
+        const budget = Number(document.getElementById("recBudget").value);
+        return (!category || (product.category || "").toLowerCase() === category) &&
+               (!color || (product.color || "").toLowerCase() === color) &&
+               (!size || (product.size || "").toLowerCase() === size) &&
+               Number(product.price) <= budget;
+    }
+
+    document.getElementById("recommendForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        recommendationMode = true;
+        document.getElementById("search").value = "";
+        document.getElementById("category").value = "";
+        displayProducts();
+        const count = products.filter(matchesRecommendation).length;
+        document.getElementById("recommendMessage").textContent = count
+            ? count + " matching product(s) found for your preferences."
+            : "No exact matches found. Try increasing your budget or changing your preferences.";
+        document.getElementById("products").scrollIntoView({behavior:"smooth"});
+    });
+
+    document.getElementById("showAllProducts").addEventListener("click", function() {
+        recommendationMode = false;
+        document.getElementById("recommendForm").reset();
+        document.getElementById("recBudget").value = "5000";
+        document.getElementById("recommendMessage").textContent = "Showing the full collection.";
+        displayProducts();
+        document.getElementById("products").scrollIntoView({behavior:"smooth"});
+    });
+
+    loadProducts();
+</script>
+</body>
+</html>
